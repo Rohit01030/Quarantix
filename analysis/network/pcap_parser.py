@@ -145,7 +145,10 @@ def parse_pcap(pcap_path: Path) -> PcapAnalysisResult:
                 source_tool="pcap_parser",
                 severity="info",
                 category="network:dns",
-                title=f"Captured {len(dns_queries)} DNS query(s) across {len(unique_domains)} domain(s)",
+                title=(
+                    f"Captured {len(dns_queries)} DNS query(s) "
+                    f"across {len(unique_domains)} domain(s)"
+                ),
                 evidence={"query_count": len(dns_queries), "domains": unique_domains[:25]},
                 untrusted_text=", ".join(unique_domains[:25]),
             )

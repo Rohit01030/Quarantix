@@ -177,7 +177,7 @@ cd ~/mobsf && source .venv/bin/activate && ./run.sh 127.0.0.1:8000
 - [x] Phase 1: web app, cases, hashing, audit log
 - [x] Phase 2: isolation and leak tests
 - [x] Phase 3: static analysis and YARA rules
-- [ ] Phase 4: dynamic analysis and traffic parsing
+- [x] Phase 4: dynamic analysis and traffic parsing
 - [ ] Phase 5: ML and explainability
 - [ ] Phase 6: local AI interpretation
 - [ ] Phase 7: reports

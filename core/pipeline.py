@@ -31,10 +31,12 @@ def _default_unimplemented_stage(
 
 def build_default_runners(session: Session) -> dict[str, StageCallable]:
     """Build default stage runners wired to the current DB session."""
+    from analysis.dynamic.runner import run_dynamic_stage
     from analysis.static.runner import run_static_stage
 
     return {
         "static": lambda case, cfg: run_static_stage(case, cfg, session),
+        "dynamic": lambda case, cfg: run_dynamic_stage(case, cfg, session),
     }
 
 
