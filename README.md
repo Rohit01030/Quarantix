@@ -142,6 +142,18 @@ cp .env.example .env
 .venv/bin/pytest -v
 ```
 
+**Set up, verify, and test network isolation (Phase 2):**
+```bash
+sudo ./isolation/setup_netns.sh
+sudo ./isolation/apply_firewall.sh
+sudo ./isolation/verify_isolation.sh
+sudo .venv/bin/pytest tests/test_isolation.py -v
+# Start emulator + ADB + MobSF inside quarantix-ns:
+./scripts/start_sandbox.sh
+# Tear down namespace when done:
+sudo ./isolation/teardown_netns.sh
+```
+
 **MobSF + AVD check** (harmless APKs only until Phase 2 passes):
 ```bash
 # terminal 1
@@ -163,7 +175,7 @@ cd ~/mobsf && source .venv/bin/activate && ./run.sh 127.0.0.1:8000
 ## Roadmap
 - [x] Phase 0: Kali, KVM, emulator and MobSF working
 - [x] Phase 1: web app, cases, hashing, audit log
-- [ ] Phase 2: isolation and leak tests
+- [x] Phase 2: isolation and leak tests
 - [ ] Phase 3: static analysis and YARA rules
 - [ ] Phase 4: dynamic analysis and traffic parsing
 - [ ] Phase 5: ML and explainability
