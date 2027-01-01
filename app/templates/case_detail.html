@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ case.name }} — Quarantix{% endblock %}
+{% block content %}
+<p><a href="/cases">&larr; All Cases</a></p>
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+<div class="card">
+  <h2 style="margin-top: 0;">{{ case.name }}</h2>
+  <p class="muted">Case ID: <code>{{ case.id }}</code> · Status: <span class="badge">{{ case.status }}</span> · Created by: {{ case.created_by }}</p>
+  {% if case.notes %}<p>{{ case.notes }}</p>{% endif %}
+
+  {% if case.apk_sha256 %}
+  <table>
+    <tbody>
+      <tr><th>Original Filename (untrusted)</th><td>{{ case.original_filename }}</td></tr>
+      <tr><th>SHA-256</th><td><code>{{ case.apk_sha256 }}</code></td></tr>
+      <tr><th>SHA-1</th><td><code>{{ case.apk_sha1 }}</code></td></tr>
+      <tr><th>MD5</th><td><code>{{ case.apk_md5 }}</code></td></tr>
+      <tr><th>Size</th><td>{{ case.apk_size_bytes }} bytes</td></tr>
+    </tbody>
+  </table>
+  <form method="post" action="/cases/{{ case.id }}/run" style="margin-top: 1rem;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Run Pipeline</button>
+  </form>
+  {% else %}
+  <h3>Upload APK Sample</h3>
+  <form method="post" action="/cases/{{ case.id }}/upload" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <input type="file" name="apk_file" accept=".apk" required>
+    </div>
+    <button type="submit">Ingest &amp; Hash APK</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Pipeline Stages</h3>
+  {% if stages %}
+  <table>
+    <thead>
+      <tr>
+        <th>Stage</th>
+        <th>Status</th>
+        <th>Reason</th>
+        <th>Finished (UTC)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stages %}
+      <tr>
+        <td><strong>{{ s.stage_name }}</strong></td>
+        <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+        <td>{{ s.reason }}</td>
+        <td class="muted">{{ s.finished_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No stages executed yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

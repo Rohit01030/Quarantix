@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Quarantix{% endblock %}</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0f1419; --card: #171f27; --border: #2a3542; --fg: #e6edf3; --muted: #8b949e; --accent: #3b82f6; --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--card); }
+    header nav { display: flex; gap: 1rem; align-items: center; }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    main { max-width: 980px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem; margin-bottom: 1rem; }
+    .error { border-color: var(--bad); color: #fca5a5; background: #2c1518; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .ok { border-color: var(--ok); color: #86efac; background: #132a1c; padding: 0.75rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--border); }
+    .badge-success { color: #86efac; border-color: var(--ok); }
+    .badge-failed { color: #fca5a5; border-color: var(--bad); }
+    .badge-skipped { color: #fcd34d; border-color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    th { color: var(--muted); font-weight: 600; }
+    code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.85rem; word-break: break-all; }
+    input, textarea, button { font: inherit; }
+    input[type="text"], input[type="password"], textarea { width: 100%; padding: 0.5rem 0.65rem; border-radius: 6px; border: 1px solid var(--border); background: #0b1015; color: var(--fg); margin-top: 0.25rem; }
+    button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 0.5rem 1rem; cursor: pointer; font-weight: 600; }
+    button.secondary { background: transparent; border: 1px solid var(--border); color: var(--fg); }
+    .field { margin-bottom: 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Quarantix</strong> <span class="muted">Local APK Forensic Sandbox</span></div>
+    {% if user %}
+    <nav>
+      <a href="/cases">Cases</a>
+      <a href="/audit">Audit Log</a>
+      <span class="muted">{{ user.username }}</span>
+      <form method="post" action="/logout" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="secondary">Logout</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

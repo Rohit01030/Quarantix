@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Audit Log — Quarantix{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top: 0;">Hash-Chained Audit Log</h2>
+  {% if verification.ok %}
+  <div class="ok">
+    Chain Integrity: <strong>VERIFIED</strong> ({{ verification.total_entries }} entries) · Tip: <code>{{ verification.tip_hash }}</code>
+  </div>
+  {% else %}
+  <div class="error">
+    Chain Integrity: <strong>TAMPERED</strong> ({{ verification.reason }})
+  </div>
+  {% endif %}
+
+  {% if entries %}
+  <table>
+    <thead>
+      <tr>
+        <th>Seq</th>
+        <th>UTC Timestamp</th>
+        <th>Actor</th>
+        <th>Action</th>
+        <th>Case</th>
+        <th>Entry Hash</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td>{{ e.seq }}</td>
+        <td class="muted">{{ e.timestamp_utc }}</td>
+        <td>{{ e.actor }}</td>
+        <td><strong>{{ e.action }}</strong></td>
+        <td><code>{{ e.case_id or "—" }}</code></td>
+        <td><code>{{ e.entry_hash[:16] }}…</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No audit records yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

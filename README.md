@@ -121,9 +121,10 @@ Choose a model of about 3B parameters to fit 4 GB VRAM.
 ```bash
 git clone <your-repository-url> quarantix
 cd quarantix
-python3 -m venv .venv && source .venv/bin/activate
+./scripts/setup_venv.sh
+cp .env.example .env
+# Edit .env and set a strong SECRET_KEY (>= 32 chars) and ADMIN_PASSWORD (>= 12 chars)
 ```
-Dependency and start commands will be added in Phase 1.
 
 ## Usage
 **Verify Phase 0 prerequisites** (read-only, bash/zsh compatible):
@@ -131,7 +132,17 @@ Dependency and start commands will be added in Phase 1.
 ./scripts/check_phase0.sh
 ```
 
-**Current setup check** (harmless APKs only):
+**Run Quarantix web app** (localhost-only `http://127.0.0.1:8080`, authentication required):
+```bash
+./scripts/run_web.sh
+```
+
+**Run unit & integration tests:**
+```bash
+.venv/bin/pytest -v
+```
+
+**MobSF + AVD check** (harmless APKs only until Phase 2 passes):
 ```bash
 # terminal 1
 cd ~/mobsf && scripts/start_avd.sh quarantix
@@ -151,7 +162,7 @@ cd ~/mobsf && source .venv/bin/activate && ./run.sh 127.0.0.1:8000
 
 ## Roadmap
 - [x] Phase 0: Kali, KVM, emulator and MobSF working
-- [ ] Phase 1: web app, cases, hashing, audit log
+- [x] Phase 1: web app, cases, hashing, audit log
 - [ ] Phase 2: isolation and leak tests
 - [ ] Phase 3: static analysis and YARA rules
 - [ ] Phase 4: dynamic analysis and traffic parsing

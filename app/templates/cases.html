@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Cases — Quarantix{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top: 0;">New Analysis Case</h2>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" action="/cases">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="name">Case Name</label>
+      <input id="name" name="name" type="text" maxlength="128" required placeholder="e.g. Incident-2027-01">
+    </div>
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" name="notes" rows="2"></textarea>
+    </div>
+    <button type="submit">Create Case</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2 style="margin-top: 0;">Cases</h2>
+  {% if cases %}
+  <table>
+    <thead>
+      <tr>
+        <th>Case</th>
+        <th>Status</th>
+        <th>Original Filename</th>
+        <th>SHA-256</th>
+        <th>Created (UTC)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td><a href="/cases/{{ c.id }}">{{ c.name }}</a><br><span class="muted"><code>{{ c.id }}</code></span></td>
+        <td><span class="badge">{{ c.status }}</span></td>
+        <td>{{ c.original_filename or "—" }}</td>
+        <td><code>{{ c.apk_sha256[:16] ~ "…" if c.apk_sha256 else "—" }}</code></td>
+        <td class="muted">{{ c.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No cases yet. Create one above to begin intake.</p>
+  {% endif %}
+</div>
+{% endblock %}
