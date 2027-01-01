@@ -222,11 +222,20 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Quarantix: samples, datasets, reports, and trained model artifacts
+# Quarantix: samples, datasets, generated reports, secrets, keys, and trained model artifacts
 samples/
 data/
-reports/
-ml/models/artifacts/
+datasets/
+reports/output/
+ml/models/
+keys/
+*.key
+*.pem
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.pkl
 *.joblib
 *.pt
