@@ -23,15 +23,19 @@ def test_settings_rejects_non_localhost_bind() -> None:
 
 
 def test_settings_rejects_default_secrets() -> None:
-    cfg = Settings()
+    cfg = Settings(_env_file=None)
     with pytest.raises(ValueError, match="SECRET_KEY"):
         cfg.assert_runtime_secrets()
 
-    cfg_weak_pw = Settings(secret_key="x" * 40, admin_password="changeme-12345")
+    cfg_weak_pw = Settings(
+        _env_file=None, secret_key="x" * 40, admin_password="changeme-12345"
+    )
     with pytest.raises(ValueError, match="ADMIN_PASSWORD"):
         cfg_weak_pw.assert_runtime_secrets()
 
-    cfg_ok = Settings(secret_key="x" * 40, admin_password="strong-analyst-password")
+    cfg_ok = Settings(
+        _env_file=None, secret_key="x" * 40, admin_password="strong-analyst-password"
+    )
     cfg_ok.assert_runtime_secrets()
 
 
