@@ -26,7 +26,9 @@ def _parse_qname(packet: bytes, offset: int) -> tuple[str, int]:
     return ".".join(labels), pos
 
 
-def _build_sinkhole_response(query: bytes, sinkhole_ip: str = "127.0.0.1") -> tuple[bytes, str, int]:
+def _build_sinkhole_response(
+    query: bytes, sinkhole_ip: str = "127.0.0.1"
+) -> tuple[bytes, str, int]:
     if len(query) < 12:
         return b"", "", 0
     txid = query[:2]
