@@ -3,6 +3,8 @@ androguard==4.1.4
 argon2-cffi==25.1.0
 cryptography==51.0.1
 fastapi==0.115.12
+frida==17.32.3
+frida-tools==14.13.2
 httpx==0.28.1
 itsdangerous==2.2.0
 jinja2==3.1.6
@@ -10,6 +12,7 @@ pydantic==2.10.6
 pydantic-settings==2.8.1
 python-dotenv==1.1.0
 python-multipart==0.0.20
+scapy==2.8.0
 sqlalchemy==2.0.39
 uvicorn[standard]==0.34.0
 yara-python==4.5.4
