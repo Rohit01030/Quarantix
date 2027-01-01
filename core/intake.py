@@ -42,6 +42,9 @@ def sanitize_filename(raw_name: str | None) -> str:
     return cleaned[:200] or "sample.apk"
 
 
+_RATIO_CHECK_MIN_BYTES = 64 * 1024
+
+
 def _validate_archive_entry(info: zipfile.ZipInfo, max_ratio: int) -> None:
     name = info.filename
     if not name or "\x00" in name or "\\" in name:
@@ -60,9 +63,10 @@ def _validate_archive_entry(info: zipfile.ZipInfo, max_ratio: int) -> None:
     if info.file_size < 0 or info.compress_size < 0:
         raise IntakeValidationError(f"Negative entry size in archive: {name!r}")
 
-    if info.file_size > 0:
-        if info.compress_size == 0:
-            raise IntakeValidationError(f"Suspicious zero compressed size for {name!r}")
+    if info.file_size > 0 and info.compress_size == 0:
+        raise IntakeValidationError(f"Suspicious zero compressed size for {name!r}")
+
+    if info.file_size >= _RATIO_CHECK_MIN_BYTES:
         ratio = info.file_size / info.compress_size
         if ratio > max_ratio:
             raise IntakeValidationError(

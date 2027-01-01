@@ -99,8 +99,18 @@ def test_rejects_archive_traversal_and_symlinks(tmp_path: Path) -> None:
         ingest_apk(case_id="c5", raw_filename="sym.apk", data=buf.getvalue(), settings=settings)
 
 
-def test_rejects_zip_bomb_ratio_and_uncompressed_limit(tmp_path: Path) -> None:
+def test_rejects_zip_bomb_ratio_and_allows_tiny_repetitive_entries(tmp_path: Path) -> None:
     settings = Settings(data_dir=tmp_path, max_apk_compression_ratio=20)
+    tiny_ok = _build_minimal_apk(
+        {
+            "AndroidManifest.xml": b"ok",
+            "assets/tiny_rep.txt": b"A" * 4096,
+        },
+        compress_type=zipfile.ZIP_DEFLATED,
+    )
+    artifact = ingest_apk(case_id="c6-ok", raw_filename="tiny.apk", data=tiny_ok, settings=settings)
+    assert artifact.size_bytes > 0
+
     bomb_apk = _build_minimal_apk(
         {
             "AndroidManifest.xml": b"ok",
