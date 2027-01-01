@@ -9,8 +9,11 @@ from typing import Any
 import androguard
 from androguard.core.apk import APK
 from androguard.core.dex import DEX
+from loguru import logger as _loguru_logger
 
 from analysis.static.types import StaticEngineResult, StaticFindingDraft
+
+_loguru_logger.disable("androguard")
 
 logger = logging.getLogger(__name__)
 
@@ -124,10 +127,11 @@ def run_androguard_scan(sample_path: Path) -> StaticEngineResult:
             )
         )
 
+    androidversion = getattr(apk, "androidversion", {}) or {}
     summary: dict[str, Any] = {
         "package_name": package_name,
-        "version_name": apk.get_androidversion_name(),
-        "version_code": apk.get_androidversion_code(),
+        "version_name": androidversion.get("Name"),
+        "version_code": androidversion.get("Code"),
         "min_sdk": apk.get_min_sdk_version(),
         "target_sdk": apk.get_target_sdk_version(),
         "permission_count": len(permissions),

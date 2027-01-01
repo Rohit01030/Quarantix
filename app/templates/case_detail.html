@@ -62,4 +62,37 @@
   <p class="muted">No stages executed yet.</p>
   {% endif %}
 </div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Findings ({{ findings|length }})</h3>
+  {% if findings %}
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Severity</th>
+        <th>Tool</th>
+        <th>Category</th>
+        <th>Title &amp; Evidence (untrusted text escaped)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for f in findings %}
+      <tr>
+        <td><code>{{ f.finding_id }}</code></td>
+        <td><span class="badge">{{ f.severity }}</span></td>
+        <td>{{ f.source_tool }}</td>
+        <td><code>{{ f.category }}</code></td>
+        <td>
+          <strong>{{ f.title }}</strong>
+          {% if f.untrusted_text %}<br><span class="muted"><code>{{ f.untrusted_text[:200] }}</code></span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No findings recorded yet.</p>
+  {% endif %}
+</div>
 {% endblock %}

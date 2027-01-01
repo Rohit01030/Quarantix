@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from core.audit import append_audit
 from core.config import Settings
 from core.intake import IntakeValidationError, ingest_apk
-from core.models import AuditEntry, Case, StageResult
+from core.models import AuditEntry, Case, Finding, StageResult
 from core.pipeline import record_stage_result
 
 
@@ -66,6 +66,17 @@ def get_case_stages(session: Session, case_id: str) -> list[StageResult]:
             select(StageResult)
             .where(StageResult.case_id == case_id)
             .order_by(StageResult.id.asc())
+        ).scalars()
+    )
+
+
+def get_case_findings(session: Session, case_id: str) -> list[Finding]:
+    """Return recorded deterministic findings for a case."""
+    return list(
+        session.execute(
+            select(Finding)
+            .where(Finding.case_id == case_id)
+            .order_by(Finding.finding_id.asc())
         ).scalars()
     )
 

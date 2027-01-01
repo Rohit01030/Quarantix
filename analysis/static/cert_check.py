@@ -10,8 +10,11 @@ from typing import Any
 import cryptography
 from androguard.core.apk import APK
 from cryptography import x509
+from loguru import logger as _loguru_logger
 
 from analysis.static.types import StaticEngineResult, StaticFindingDraft
+
+_loguru_logger.disable("androguard")
 
 
 def run_cert_check(sample_path: Path) -> StaticEngineResult:
@@ -20,15 +23,10 @@ def run_cert_check(sample_path: Path) -> StaticEngineResult:
     try:
         apk = APK(str(sample_path))
         ders: list[bytes] = []
-        for getter in (
-            apk.get_certificates_der_v3,
-            apk.get_certificates_der_v2,
-            apk.get_certificates_der_v1,
-        ):
-            found = getter() or []
-            for blob in found:
-                if blob not in ders:
-                    ders.append(blob)
+        for cert_obj in apk.get_certificates() or []:
+            blob = cert_obj.dump()
+            if blob not in ders:
+                ders.append(blob)
     except Exception as exc:  # noqa: BLE001
         return StaticEngineResult(
             tool="cert_check",

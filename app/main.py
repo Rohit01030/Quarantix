@@ -25,6 +25,7 @@ from core.cases import (
     attach_apk_to_case,
     create_case,
     get_case,
+    get_case_findings,
     get_case_stages,
     list_audit_entries,
     list_cases,
@@ -259,6 +260,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "user": user,
                 "case": case,
                 "stages": get_case_stages(db, case.id),
+                "findings": get_case_findings(db, case.id),
                 "csrf_token": csrf_token,
                 "error": None,
             },
@@ -305,6 +307,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "user": user,
                     "case": get_case(db, case.id),
                     "stages": get_case_stages(db, case.id),
+                    "findings": get_case_findings(db, case.id),
                     "csrf_token": csrf_token,
                     "error": str(exc),
                 },
@@ -407,6 +410,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     for s in stages
                 ],
             }
+        )
+
+    @app.get("/api/cases/{case_id}/findings")
+    def api_get_case_findings(
+        case_id: str,
+        _user: User = Depends(require_user),  # noqa: B008
+        db: Session = Depends(get_db),  # noqa: B008
+    ) -> JSONResponse:
+        if get_case(db, case_id) is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Case not found")
+        rows = get_case_findings(db, case_id)
+        return JSONResponse(
+            [
+                {
+                    "finding_id": f.finding_id,
+                    "stage_name": f.stage_name,
+                    "source_tool": f.source_tool,
+                    "severity": f.severity,
+                    "category": f.category,
+                    "title": f.title,
+                    "untrusted_text": f.untrusted_text,
+                }
+                for f in rows
+            ]
         )
 
     @app.get("/api/audit/verify")

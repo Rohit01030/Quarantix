@@ -135,7 +135,8 @@ def test_login_case_upload_pipeline_xss_escaping_and_audit(tmp_path: Path) -> No
     assert payload["apk_sha256"] == expected_sha256
     stages = {s["stage_name"]: s["status"] for s in payload["stages"]}
     assert stages["intake"] == "success"
-    assert stages["static"] == "skipped"
+    assert stages["static"] == "success"
+    assert stages["dynamic"] == "skipped"
     assert stages["report"] == "skipped"
 
     # 8. Verify audit chain

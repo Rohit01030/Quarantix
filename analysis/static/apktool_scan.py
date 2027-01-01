@@ -14,7 +14,9 @@ from core.config import Settings
 logger = logging.getLogger(__name__)
 
 _URL_RE = re.compile(r"https?://[^\s\"'<>\\]{4,200}")
-_IPV4_RE = re.compile(r"\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b")
+_IPV4_RE = re.compile(
+    r"\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b"
+)
 
 
 def _apktool_version() -> str:
@@ -56,7 +58,7 @@ def run_apktool_scan(
 
     try:
         proc = subprocess.run(  # noqa: S603
-            ["apktool", "d", "-f", "-o", str(out_dir), str(sample_path)],
+            ["apktool", "d", "-f", "-s", "-o", str(out_dir), str(sample_path)],
             shell=False,
             capture_output=True,
             text=True,
@@ -99,7 +101,10 @@ def run_apktool_scan(
             continue
         file_count += 1
         total_bytes += path.stat().st_size
-        if file_count > settings.max_apk_entries or total_bytes > settings.max_apk_uncompressed_bytes:
+        if (
+            file_count > settings.max_apk_entries
+            or total_bytes > settings.max_apk_uncompressed_bytes
+        ):
             shutil.rmtree(out_dir, ignore_errors=True)
             return StaticEngineResult(
                 tool="apktool",

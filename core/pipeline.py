@@ -29,6 +29,15 @@ def _default_unimplemented_stage(
     return ("skipped", "Stage not yet implemented in current roadmap phase", {})
 
 
+def build_default_runners(session: Session) -> dict[str, StageCallable]:
+    """Build default stage runners wired to the current DB session."""
+    from analysis.static.runner import run_static_stage
+
+    return {
+        "static": lambda case, cfg: run_static_stage(case, cfg, session),
+    }
+
+
 def record_stage_result(
     session: Session,
     *,
@@ -123,7 +132,7 @@ def run_pipeline(
     if case is None:
         raise LookupError(f"Case not found: {case_id}")
 
-    stage_runners = runners or {}
+    stage_runners = runners if runners is not None else build_default_runners(session)
     results: list[StageResult] = []
     upstream_failed_stage: str | None = None
 
